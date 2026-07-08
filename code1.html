@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Inventory System - Role Based</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* ===== LOGIN SCREEN ===== */
+        .login-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .login-container.hidden {
+            display: none;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .login-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .role-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .role-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .role-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        .role-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .login-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .demo-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #333;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        /* ===== MAIN DASHBOARD ===== */
+        .dashboard-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+        
+        .dashboard-container.hidden {
+            display: none;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .user-info {
+            text-align: right;
+            font-size: 14px;
+        }
+        
+        .user-info .name {
+            font-weight: 600;
+        }
+        
+        .user-info .role {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .settings-btn, .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .settings-btn:hover, .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            background: #f5f5f5;
+            overflow-x: auto;
+        }
+        
+        .nav-tab {
+            flex: 0 0 auto;
+            padding: 15px 25px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+        
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+        
+        .nav-tab:hover {
+            background: white;
+        }
+        
+        .nav-tab.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        
+        .content {
+            padding: 30px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-row.three {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        
+        .form-group-full {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group-full label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .form-group-full input,
+        .form-group-full select,
+        .form-group-full textarea {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group-full textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-group-full input:focus,
+        .form-group-full select:focus,
+        .form-group-full textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        button.submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button.submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .back-btn {
+            background: #999;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .back-btn:hover {
+            background: #666;
+        }
+        
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error-message {
+            background: #f44336;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .warning-message {
+            background: #ff9800;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .status-available {
+            background: #bbdefb;
+            color: #1565c0;
+        }
+        
+        .status-inactive {
+            background: #ffccbc;
+            color: #d84315;
+        }
+        
+        .status-pending {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+        
+        .status-assigned {
+            background: #e1bee7;
+            color: #6a1b9a;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .edit-btn, .delete-btn, .view-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .edit-btn {
+            background: #667eea;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #f44336;
+            color: white;
+        }
+        
+        .view-btn {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .access-denied {
+            background: #ffebee;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            color: #c62828;
+        }
+        
+        /* ===== MODAL/SETTINGS STYLE ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+        
+        .modal.show {
+            display: block;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 15px;
+        }
+        
+        .modal-header h2 {
+            color: #333;
+        }
+        
+        .close-modal {
+            font-size: 28px;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        
+        .close-modal:hover {
+            color: #000;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .filter-btn:hover {
+            border-color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row, .form-row.three {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .header-right {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .nav-tab {
+                flex: 0 0 auto;
+                padding: 12px 15px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== LOGIN SCREEN ===== -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-header">
+            <h1>📱 Company Inventory</h1>
+            <p>Role-Based Access Control System</p>
+        </div>
+        
+        <div class="login-form">
+            <div class="form-group">
+                <label>Select Your Role</label>
+                <div class="role-selection">
+                    <button type="button" class="role-btn" onclick="selectRole('hr')">
+                        👨‍💼 HR Admin
+                    </button>
+                    <button type="button" class="role-btn" onclick="selectRole('employee')">
+                        👤 Employee
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="loginName" placeholder="Enter your name" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" placeholder="your@company.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Password (Demo: password123)</label>
+                <input type="password" id="loginPassword" placeholder="Enter password" required>
+            </div>
+            
+            <button class="login-btn" onclick="login()">🔐 Login</button>
+            
+            <div class="demo-info">
+                <strong>Demo Credentials:</strong><br>
+                HR Admin: Any email + password: <code>password123</code><br>
+                Employee: Any email + password: <code>password123</code><br>
+                (Just select your role above)
+            </div>
+        </div>
+    </div>
+    
+    <!-- ===== MAIN DASHBOARD ===== -->
+    <div class="dashboard-container hidden" id="dashboardContainer">
+        <div class="header">
+            <h1>📱 Company Inventory System</h1>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="name" id="userName">User</div>
+                    <div class="role" id="userRole">Role</div>
+                </div>
+                <div class="header-buttons">
+                    <button class="settings-btn" id="settingsBtn" onclick="openSettings()" style="display:none;">⚙️ Settings</button>
+                    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-tabs" id="navTabs"></div>
+        
+        <div class="content">
+            <!-- HR DASHBOARD TAB -->
+            <div id="hr-dashboard" class="tab-content">
+                <h2 class="section-title">📊 HR Dashboard</h2>
+                <div class="stats-grid" id="statsGrid"></div>
+                <p style="color: #666;">Welcome to the HR Admin Dashboard. Use the tabs above to manage all inventory.</p>
+            </div>
+            
+            <!-- NEW EQUIPMENT TAB (HR ONLY) -->
+            <div id="new-equipment" class="tab-content">
+                <button class="back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+                <h2 class="section-title">➕ Register New Equipment</h2>
+                <div class="success-message" id="equipmentSuccess">✓ Equipment added successfully!</div>
+                <div class="error-message" id="equipmentError"></div>
+                
+                <form onsubmit="addEquipment(event)">
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Equipment Type*</label>
+                            <select id="equipType" required>
+                                <option value="">Select Equipment</option>
+                                <option value="Laptop">💻 Laptop</option>
+                                <option value="Phone">📱 Phone</option>
+                                <option value="Tablet">📲 Tablet</option>
+                                <option value="Monitor">🖥️ Monitor</option>
+                                <option value="Keyboard">⌨️ Keyboard</option>
+                                <option value="Mouse">🖱️ Mouse</option>
+                                <option value="Headphones">🎧 Headphones</option>
+                                <option value="Charger">🔌 Charger</option>
+                                <option value="Other">📦 Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group-full">
+                            <label>Brand*</label>
+                            <input type="text" id="brand" placeholder="e.g., Dell, Apple, Samsung" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Model*</label>
+                            <input type="text" id="model" placeholder="e.g., XPS 13, iPhone 14 Pro" required>
+                        </div>
+                        <div class="form-group-full">
+                            <label>Serial Number*</label>
+                            <input type="text" id="serialNumber" placeholder="e.g., SN123456789" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Purchase Date*</label>
+                            <input type="date" id="purchaseDate" required>
+                        </div>
+                        <div class="form-group-full">
+                            <label>Cost ($)</label>
+                            <input type="number" id="cost" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full">
+                        <div class="form-group-full">
+                            <label>Warranty Expiry</label>
+                            <input type="date" id="warranty">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group-full">
+                        <label>Notes</label>
+                        <textarea id="notes" placeholder="Additional details..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">✅ Add Equipment</button>
+                </form>
+            </div>
+            
+            <!-- VIEW ALL EQUIPMENT TAB (HR ONLY) -->
+            <div id="view-equipment" class="tab-content">
+                <button class="back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+                <h2 class="section-title">📋 All Equipment</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterEquipment('all')">All</button>
+                    <button class="filter-btn" onclick="filterEquipment('available')">Available</button>
+                    <button class="filter-btn" onclick="filterEquipment('assigned')">Assigned</button>
+                </div>
+                <div id="equipmentTable"></div>
+            </div>
+            
+            <!-- EMPLOYEE ASSIGNMENT TAB (HR ONLY) -->
+            <div id="employee-assignment" class="tab-content">
+                <button class="back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+                <h2 class="section-title">👤 Assign Equipment to Employee</h2>
+                <div class="success-message" id="assignmentSuccess">✓ Equipment assigned successfully!</div>
+                <div class="error-message" id="assignmentError"></div>
+                
+                <form onsubmit="assignEquipment(event)">
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Employee Name*</label>
+                            <input type="text" id="empName" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-group-full">
+                            <label>Email*</label>
+                            <input type="email" id="empEmail" placeholder="employee@company.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Department*</label>
+                            <select id="department" required>
+                                <option value="">Select Department</option>
+                            </select>
+                        </div>
+                        <div class="form-group-full">
+                            <label>Position</label>
+                            <input type="text" id="position" placeholder="e.g., Senior Developer">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Laptop Model</label>
+                            <input type="text" id="laptopModel" placeholder="e.g., Dell XPS 13">
+                        </div>
+                        <div class="form-group-full">
+                            <label>Phone Model</label>
+                            <input type="text" id="phoneModel" placeholder="e.g., iPhone 14 Pro">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row three">
+                        <div class="form-group-full">
+                            <label>Monitor</label>
+                            <input type="text" id="monitor" placeholder="e.g., Dell U2720Q">
+                        </div>
+                        <div class="form-group-full">
+                            <label>Keyboard</label>
+                            <input type="text" id="keyboard" placeholder="e.g., Mechanical RGB">
+                        </div>
+                        <div class="form-group-full">
+                            <label>Mouse</label>
+                            <input type="text" id="mouse" placeholder="e.g., Logitech MX">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group-full">
+                        <label>Other Accessories</label>
+                        <textarea id="accessories" placeholder="List any other equipment..."></textarea>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="acknowledgement" required>
+                        <label for="acknowledgement">Employee acknowledges receipt</label>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">✓ Assign Equipment</button>
+                </form>
+            </div>
+            
+            <!-- VIEW ASSIGNMENTS TAB (HR ONLY) -->
+            <div id="view-assignments" class="tab-content">
+                <button class="back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+                <h2 class="section-title">📊 Employee Assignments</h2>
+                <input type="text" id="searchEmployee" placeholder="Search by name or email..." style="padding: 10px; width: 100%; max-width: 400px; margin-bottom: 20px; border: 2px solid #ddd; border-radius: 5px;">
+                <div id="assignmentsTable"></div>
+            </div>
+            
+            <!-- UPDATE CREDENTIALS TAB (HR + EMPLOYEE) -->
+            <div id="credentials-update" class="tab-content">
+                <button class="back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+                <h2 class="section-title">🔐 Update Password & Email</h2>
+                <div class="success-message" id="credentialsSuccess">✓ Credentials updated successfully!</div>
+                <div class="error-message" id="credentialsError"></div>
+                
+                <form onsubmit="updateCredentials(event)">
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Employee Name*</label>
+                            <input type="text" id="credEmpName" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-group-full">
+                            <label>Equipment Serial/ID*</label>
+                            <input type="text" id="equipmentId" placeholder="e.g., LAPTOP-001 or Serial Number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Old Email</label>
+                            <input type="email" id="oldEmail" placeholder="old.email@company.com">
+                        </div>
+                        <div class="form-group-full">
+                            <label>New Email*</label>
+                            <input type="email" id="newEmail" placeholder="newemail@company.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Phone Number*</label>
+                            <input type="tel" id="phoneNumber" placeholder="e.g., +1-555-0123" required>
+                        </div>
+                        <div class="form-group-full">
+                            <label>New Password*</label>
+                            <input type="password" id="newPassword" placeholder="Enter new password" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group-full">
+                            <label>Password Updated Date*</label>
+                            <input type="date" id="passwordDate" required>
+                        </div>
+                        <div class="form-group-full">
+                            <label>Reason for Change</label>
+                            <select id="changeReason">
+                                <option value="">Select Reason</option>
+                                <option value="Regular Password Change">Regular Password Change</option>
+                                <option value="Security Update">Security Update</option>
+                                <option value="Employee Email Change">Employee Email Change</option>
+                                <option value="Name Change">Name Change</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group-full">
+                        <label>Additional Notes</label>
+                        <textarea id="credNotes" placeholder="Additional details..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" style="margin-top: 20px;">🔐 Update Credentials</button>
+                </form>
+            </div>
+            
+            <!-- VIEW CREDENTIALS TAB (HR ONLY) -->
+            <div id="view-credentials" class="tab-content">
+                <button class="back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+                <h2 class="section-title">📝 Credentials History</h2>
+                <div id="credentialsTable"></div>
+            </div>
+            
+            <!-- EMPLOYEE SELF-SERVICE TAB (EMPLOYEE ONLY) -->
+            <div id="my-assignments" class="tab-content">
+                <button class="back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+                <h2 class="section-title">📦 My Equipment</h2>
+                <div id="myAssignmentsDisplay"></div>
+            </div>
+            
+            <!-- REQUEST EQUIPMENT TAB (EMPLOYEE ONLY) -->
+            <div id="request-equipment" class="tab-content">
+                <button class="back-btn" onclick="goToDashboard()">← Back to Dashboard</button>
+                <h2 class="section-title">📦 Request New Equipment</h2>
+                <div class="success-message" id="requestSuccess">✓ Equipment request submitted successfully!</div>
+                <div class="error-message" id="requestError"></div>
+                
+                <form onsubmit="requestEquipment(event)">
+                    <div class="form-row full">
+                        <div class="form-group-full">
+                            <label>Equipment Type*</label>
+                            <select id="requestEquipType" required>
+                                <option value="">Select Equipment</option>
+                                <option value="Laptop">💻 Laptop</option>
+                                <option value="Phone">📱 Phone</option>
+                                <option value="Tablet">📲 Tablet</option>
+                                <option value="Monitor">🖥️ Monitor</option>
+                                <option value="Keyboard">⌨️ Keyboard</option>
+                                <option value="Mouse">🖱️ Mouse</option>
+                                <option value="Headphones">🎧 Headphones</option>
+                                <option value="Charger">🔌 Charger</option>
+                                <option value="Other">📦 Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full">
+                        <div class="form-group-full">
+                            <label>Reason for Request*</label>
+                            <textarea id="requestReason" placeholder="Explain why you need this equipment..." required></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full">
+                        <div class="form-group-full">
+                            <label>Preferred Model (Optional)</label>
+                            <input type="text" id="preferredModel" placeholder="e.g., Dell XPS 13, iPhone 14 Pro">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">📤 Submit Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ===== SETTINGS MODAL ===== -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ HR Settings</h2>
+                <button class="close-modal" onclick="closeSettings()">×</button>
+            </div>
+            
+            <div style="max-height: 400px; overflow-y: auto;">
+                <!-- Departments Management -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">👥 Manage Departments</h3>
+                    
+                    <div class="form-group-full" style="margin-bottom: 15px;">
+                        <label>Add New Department*</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="newDepartment" placeholder="Department name" style="flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 5px;">
+                            <button class="submit-btn" onclick="addDepartment()" style="flex: 0 0 auto;">Add</button>
+                        </div>
+                    </div>
+                    
+                    <div id="departmentsList" style="background: #f5f5f5; padding: 15px; border-radius: 5px; max-height: 200px; overflow-y: auto;"></div>
+                </div>
+                
+                <!-- Equipment Types Management -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">📦 Manage Equipment Types</h3>
+                    
+                    <div class="form-group-full" style="margin-bottom: 15px;">
+                        <label>Add New Equipment Type*</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="newEquipType" placeholder="Equipment type" style="flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 5px;">
+                            <button class="submit-btn" onclick="addEquipmentType()" style="flex: 0 0 auto;">Add</button>
+                        </div>
+                    </div>
+                    
+                    <div id="equipTypesList" style="background: #f5f5f5; padding: 15px; border-radius: 5px; max-height: 200px; overflow-y: auto;"></div>
+                </div>
+                
+                <!-- Authorized HR Emails -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">🔐 Authorized HR Emails</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Only these emails can access HR panel. Leave empty to allow any email.</p>
+                    
+                    <div class="form-group-full" style="margin-bottom: 15px;">
+                        <label>Add HR Email*</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="email" id="newHrEmail" placeholder="hr@company.com" style="flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 5px;">
+                            <button class="submit-btn" onclick="addHrEmail()" style="flex: 0 0 auto;">Add</button>
+                        </div>
+                    </div>
+                    
+                    <div id="hrEmailsList" style="background: #f5f5f5; padding: 15px; border-radius: 5px; max-height: 200px; overflow-y: auto;"></div>
+                </div>
+                
+                <!-- Remove Employee -->
+                <div>
+                    <h3 style="color: #667eea; margin-bottom: 15px;">❌ Remove Employee</h3>
+                    
+                    <div class="form-group-full" style="margin-bottom: 15px;">
+                        <label>Select Employee to Remove*</label>
+                        <select id="removeEmployeeSelect" style="padding: 10px; border: 2px solid #ddd; border-radius: 5px; width: 100%;">
+                            <option value="">Select Employee...</option>
+                        </select>
+                    </div>
+                    
+                    <button class="submit-btn" style="background: #f44336;" onclick="removeEmployee()">🗑️ Remove Employee</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ===== EDIT EQUIPMENT MODAL ===== -->
+    <div id="editEquipmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Edit Equipment</h2>
+                <button class="close-modal" onclick="closeEditEquipment()">×</button>
+            </div>
+            
+            <form onsubmit="saveEquipmentEdit(event)">
+                <div class="form-row">
+                    <div class="form-group-full">
+                        <label>Equipment Type*</label>
+                        <select id="editEquipType" required>
+                            <option value="">Select Equipment</option>
+                            <option value="Laptop">💻 Laptop</option>
+                            <option value="Phone">📱 Phone</option>
+                            <option value="Tablet">📲 Tablet</option>
+                            <option value="Monitor">🖥️ Monitor</option>
+                            <option value="Keyboard">⌨️ Keyboard</option>
+                            <option value="Mouse">🖱️ Mouse</option>
+                            <option value="Headphones">🎧 Headphones</option>
+                            <option value="Charger">🔌 Charger</option>
+                            <option value="Other">📦 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group-full">
+                        <label>Brand*</label>
+                        <input type="text" id="editBrand" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group-full">
+                        <label>Model*</label>
+                        <input type="text" id="editModel" required>
+                    </div>
+                    <div class="form-group-full">
+                        <label>Serial Number*</label>
+                        <input type="text" id="editSerialNumber" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group-full">
+                        <label>Status</label>
+                        <select id="editStatus">
+                            <option value="Available">Available</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-group-full">
+                        <label>Cost ($)</label>
+                        <input type="number" id="editCost" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="form-row full">
+                    <div class="form-group-full">
+                        <label>Notes</label>
+                        <textarea id="editNotes"></textarea>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="submit-btn">💾 Save Changes</button>
+                    <button type="button" class="submit-btn" style="background: #999;" onclick="closeEditEquipment()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- ===== EDIT ASSIGNMENT MODAL ===== -->
+    <div id="editAssignmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Edit Assignment</h2>
+                <button class="close-modal" onclick="closeEditAssignment()">×</button>
+            </div>
+            
+            <form onsubmit="saveAssignmentEdit(event)">
+                <div class="form-row">
+                    <div class="form-group-full">
+                        <label>Employee Name*</label>
+                        <input type="text" id="editEmpName" required>
+                    </div>
+                    <div class="form-group-full">
+                        <label>Email*</label>
+                        <input type="email" id="editEmpEmail" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group-full">
+                        <label>Department*</label>
+                        <select id="editDepartment" required></select>
+                    </div>
+                    <div class="form-group-full">
+                        <label>Position</label>
+                        <input type="text" id="editPosition">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group-full">
+                        <label>Laptop</label>
+                        <input type="text" id="editLaptop">
+                    </div>
+                    <div class="form-group-full">
+                        <label>Phone</label>
+                        <input type="text" id="editPhone">
+                    </div>
+                </div>
+                
+                <div class="form-row three">
+                    <div class="form-group-full">
+                        <label>Monitor</label>
+                        <input type="text" id="editMonitor">
+                    </div>
+                    <div class="form-group-full">
+                        <label>Keyboard</label>
+                        <input type="text" id="editKeyboard">
+                    </div>
+                    <div class="form-group-full">
+                        <label>Mouse</label>
+                        <input type="text" id="editMouse">
+                    </div>
+                </div>
+                
+                <div class="form-row full">
+                    <div class="form-group-full">
+                        <label>Accessories</label>
+                        <textarea id="editAccessories"></textarea>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="submit-btn">💾 Save Changes</button>
+                    <button type="button" class="submit-btn" style="background: #999;" onclick="closeEditAssignment()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ===== INITIALIZATION =====
+        let currentUser = null;
+        let currentRole = null;
+        let editingEquipmentId = null;
+        let editingAssignmentId = null;
+        
+        // Initialize Storage
+        function initializeStorage() {
+            if (!localStorage.getItem('equipment')) {
+                localStorage.setItem('equipment', JSON.stringify(getSampleEquipment()));
+            }
+            if (!localStorage.getItem('assignments')) {
+                localStorage.setItem('assignments', JSON.stringify(getSampleAssignments()));
+            }
+            if (!localStorage.getItem('credentials')) {
+                localStorage.setItem('credentials', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('departments')) {
+                localStorage.setItem('departments', JSON.stringify(['IT', 'HR', 'Sales', 'Marketing', 'Finance', 'Operations', 'Other']));
+            }
+            if (!localStorage.getItem('equipmentTypes')) {
+                localStorage.setItem('equipmentTypes', JSON.stringify(['Laptop', 'Phone', 'Tablet', 'Monitor', 'Keyboard', 'Mouse', 'Headphones', 'Charger', 'Other']));
+            }
+            if (!localStorage.getItem('hrEmails')) {
+                localStorage.setItem('hrEmails', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('equipmentRequests')) {
+                localStorage.setItem('equipmentRequests', JSON.stringify([]));
+            }
+        }
+        
+        // Sample Data
+        function getSampleEquipment() {
+            return [
+                {
+                    id: 'LAPTOP-001',
+                    type: 'Laptop',
+                    brand: 'Dell',
+                    model: 'XPS 13',
+                    serial: 'SN123456789',
+                    purchaseDate: '2025-01-15',
+                    cost: 1299.99,
+                    warranty: '2027-01-15',
+                    notes: 'New purchase for development team',
+                    status: 'Available',
+                    createdDate: new Date().toLocaleDateString()
+                },
+                {
+                    id: 'PHONE-001',
+                    type: 'Phone',
+                    brand: 'Apple',
+                    model: 'iPhone 14 Pro',
+                    serial: 'SN987654321',
+                    purchaseDate: '2025-02-01',
+                    cost: 999.99,
+                    warranty: '2027-02-01',
+                    notes: 'For sales team',
+                    status: 'Available',
+                    createdDate: new Date().toLocaleDateString()
+                }
+            ];
+        }
+        
+        function getSampleAssignments() {
+            return [
+                {
+                    id: 'ASSIGN-001',
+                    employeeName: 'John Doe',
+                    email: 'john@company.com',
+                    department: 'IT',
+                    position: 'Senior Developer',
+                    laptop: 'Dell XPS 13',
+                    phone: 'iPhone 14 Pro',
+                    monitor: 'Dell U2720Q',
+                    keyboard: 'Mechanical RGB',
+                    mouse: 'Logitech MX Master',
+                    accessories: 'USB-C Hub, Dock',
+                    dateAssigned: '2025-01-20',
+                    status: 'Active'
+                }
+            ];
+        }
+        
+        initializeStorage();
+        
+        // ===== LOGIN SYSTEM =====
+        let selectedRole = null;
+        
+        function selectRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.closest('.role-btn').classList.add('selected');
+        }
+        
+        function login() {
+            const name = document.getElementById('loginName').value.trim();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!name || !email || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            if (!selectedRole) {
+                alert('Please select a role');
+                return;
+            }
+            
+            // Demo password
+            if (password !== 'password123') {
+                alert('Invalid password. Demo password is: password123');
+                return;
+            }
+            
+            // Check HR authorization
+            if (selectedRole === 'hr') {
+                const hrEmails = JSON.parse(localStorage.getItem('hrEmails'));
+                if (hrEmails.length > 0 && !hrEmails.includes(email)) {
+                    alert('❌ Access Denied! This email is not authorized for HR access.\n\nAuthorized HR Emails:\n' + hrEmails.join('\n'));
+                    return;
+                }
+            }
+            
+            currentUser = { name, email, role: selectedRole };
+            currentRole = selectedRole;
+            
+            showDashboard();
+        }
+        
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                currentRole = null;
+                selectedRole = null;
+                document.getElementById('loginContainer').classList.remove('hidden');
+                document.getElementById('dashboardContainer').classList.add('hidden');
+                document.getElementById('loginName').value = '';
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+                document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('selected'));
+            }
+        }
+        
+        // ===== DASHBOARD SYSTEM =====
+        function showDashboard() {
+            document.getElementById('loginContainer').classList.add('hidden');
+            document.getElementById('dashboardContainer').classList.remove('hidden');
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentRole === 'hr' ? '👨‍💼 HR Admin' : '👤 Employee';
+            
+            // Show settings button for HR only
+            if (currentRole === 'hr') {
+                document.getElementById('settingsBtn').style.display = 'inline-block';
+            }
+            
+            setupNavigation();
+            showStats();
+        }
+        
+        function setupNavigation() {
+            const navTabs = document.getElementById('navTabs');
+            navTabs.innerHTML = '';
+            
+            const tabs = [];
+            
+            if (currentRole === 'hr') {
+                tabs.push(
+                    { id: 'hr-dashboard', label: '📊 Dashboard' },
+                    { id: 'new-equipment', label: '➕ New Equipment' },
+                    { id: 'view-equipment', label: '📋 Equipment Inventory' },
+                    { id: 'employee-assignment', label: '👤 Assign Equipment' },
+                    { id: 'view-assignments', label: '📊 Assignments' },
+                    { id: 'credentials-update', label: '🔐 Update Credentials' },
+                    { id: 'view-credentials', label: '📝 Credentials Log' }
+                );
+            } else {
+                tabs.push(
+                    { id: 'my-assignments', label: '📦 My Equipment' },
+                    { id: 'request-equipment', label: '📤 Request Equipment' },
+                    { id: 'credentials-update', label: '🔐 Update My Credentials' }
+                );
+            }
+            
+            tabs.forEach((tab, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-tab' + (index === 0 ? ' active' : '');
+                btn.textContent = tab.label;
+                btn.onclick = () => switchTab(tab.id);
+                navTabs.appendChild(btn);
+            });
+            
+            // Show first tab
+            const firstTab = tabs[0].id;
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.getElementById(firstTab).classList.add('active');
+        }
+        
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Refresh data when switching tabs
+            if (tabId === 'view-equipment') {
+                displayEquipment('all');
+            } else if (tabId === 'view-assignments') {
+                displayAssignments();
+            } else if (tabId === 'view-credentials') {
+                displayCredentials();
+            } else if (tabId === 'my-assignments') {
+                displayMyAssignments();
+            }
+        }
+        
+        function goToDashboard() {
+            const firstTab = currentRole === 'hr' ? 'hr-dashboard' : 'my-assignments';
+            switchTab(firstTab);
+        }
+        
+        // ===== EQUIPMENT MANAGEMENT =====
+        function addEquipment(e) {
+            e.preventDefault();
+            
+            const equipment = {
+                id: 'EQUIP-' + Date.now(),
+                type: document.getElementById('equipType').value,
+                brand: document.getElementById('brand').value,
+                model: document.getElementById('model').value,
+                serial: document.getElementById('serialNumber').value,
+                purchaseDate: document.getElementById('purchaseDate').value,
+                cost: document.getElementById('cost').value || '0',
+                warranty: document.getElementById('warranty').value || '',
+                notes: document.getElementById('notes').value,
+                status: 'Available',
+                createdDate: new Date().toLocaleDateString()
+            };
+            
+            const equipment_list = JSON.parse(localStorage.getItem('equipment'));
+            equipment_list.push(equipment);
+            localStorage.setItem('equipment', JSON.stringify(equipment_list));
+            
+            showMessage('equipmentSuccess', 'Equipment added successfully!');
+            e.target.reset();
+            
+            syncToBackend('equipment', equipment);
+        }
+        
+        function displayEquipment(filter = 'all') {
+            const equipment_list = JSON.parse(localStorage.getItem('equipment'));
+            const filtered = filter === 'all' ? equipment_list : 
+                           equipment_list.filter(e => e.status.toLowerCase() === filter.toLowerCase());
+            
+            let html = `
+                <table>
+                    <tr>
+                        <th>Equipment ID</th>
+                        <th>Type</th>
+                        <th>Brand</th>
+                        <th>Model</th>
+                        <th>Serial Number</th>
+                        <th>Purchase Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+            `;
+            
+            filtered.forEach(item => {
+                const statusClass = 'status-' + item.status.toLowerCase();
+                html += `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${item.type}</td>
+                        <td>${item.brand}</td>
+                        <td>${item.model}</td>
+                        <td>${item.serial}</td>
+                        <td>${item.purchaseDate}</td>
+                        <td><span class="status-badge ${statusClass}">${item.status}</span></td>
+                        <td>
+                            <button class="edit-btn" onclick="openEditEquipment('${item.id}')">✏️ Edit</button>
+                            <button class="delete-btn" onclick="deleteEquipment('${item.id}')">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</table>';
+            document.getElementById('equipmentTable').innerHTML = html;
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function filterEquipment(status) {
+            displayEquipment(status);
+        }
+        
+        function openEditEquipment(id) {
+            const equipment_list = JSON.parse(localStorage.getItem('equipment'));
+            const equipment = equipment_list.find(e => e.id === id);
+            
+            if (equipment) {
+                editingEquipmentId = id;
+                document.getElementById('editEquipType').value = equipment.type;
+                document.getElementById('editBrand').value = equipment.brand;
+                document.getElementById('editModel').value = equipment.model;
+                document.getElementById('editSerialNumber').value = equipment.serial;
+                document.getElementById('editStatus').value = equipment.status;
+                document.getElementById('editCost').value = equipment.cost;
+                document.getElementById('editNotes').value = equipment.notes;
+                
+                document.getElementById('editEquipmentModal').classList.add('show');
+            }
+        }
+        
+        function closeEditEquipment() {
+            document.getElementById('editEquipmentModal').classList.remove('show');
+            editingEquipmentId = null;
+        }
+        
+        function saveEquipmentEdit(e) {
+            e.preventDefault();
+            
+            const equipment_list = JSON.parse(localStorage.getItem('equipment'));
+            const equipment = equipment_list.find(e => e.id === editingEquipmentId);
+            
+            if (equipment) {
+                equipment.type = document.getElementById('editEquipType').value;
+                equipment.brand = document.getElementById('editBrand').value;
+                equipment.model = document.getElementById('editModel').value;
+                equipment.serial = document.getElementById('editSerialNumber').value;
+                equipment.status = document.getElementById('editStatus').value;
+                equipment.cost = document.getElementById('editCost').value;
+                equipment.notes = document.getElementById('editNotes').value;
+                
+                localStorage.setItem('equipment', JSON.stringify(equipment_list));
+                closeEditEquipment();
+                displayEquipment('all');
+                showMessage('equipmentSuccess', 'Equipment updated successfully!');
+            }
+        }
+        
+        function deleteEquipment(id) {
+            if (confirm('Are you sure you want to delete this equipment?')) {
+                const equipment_list = JSON.parse(localStorage.getItem('equipment'));
+                const filtered = equipment_list.filter(e => e.id !== id);
+                localStorage.setItem('equipment', JSON.stringify(filtered));
+                displayEquipment('all');
+            }
+        }
+        
+        // ===== ASSIGNMENT MANAGEMENT =====
+        function assignEquipment(e) {
+            e.preventDefault();
+            
+            const assignment = {
+                id: 'ASSIGN-' + Date.now(),
+                employeeName: document.getElementById('empName').value,
+                email: document.getElementById('empEmail').value,
+                department: document.getElementById('department').value,
+                position: document.getElementById('position').value,
+                laptop: document.getElementById('laptopModel').value,
+                phone: document.getElementById('phoneModel').value,
+                monitor: document.getElementById('monitor').value,
+                keyboard: document.getElementById('keyboard').value,
+                mouse: document.getElementById('mouse').value,
+                accessories: document.getElementById('accessories').value,
+                dateAssigned: new Date().toLocaleDateString(),
+                status: 'Active'
+            };
+            
+            const assignments = JSON.parse(localStorage.getItem('assignments'));
+            assignments.push(assignment);
+            localStorage.setItem('assignments', JSON.stringify(assignments));
+            
+            showMessage('assignmentSuccess', 'Equipment assigned successfully!');
+            e.target.reset();
+            
+            syncToBackend('assignment', assignment);
+        }
+        
+        function displayAssignments() {
+            const assignments = JSON.parse(localStorage.getItem('assignments'));
+            const searchTerm = document.getElementById('searchEmployee')?.value.toLowerCase() || '';
+            
+            const filtered = assignments.filter(a => 
+                a.employeeName.toLowerCase().includes(searchTerm) ||
+                a.email.toLowerCase().includes(searchTerm)
+            );
+            
+            let html = `
+                <table>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Laptop</th>
+                        <th>Phone</th>
+                        <th>Date Assigned</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+            `;
+            
+            filtered.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.employeeName}</td>
+                        <td>${item.email}</td>
+                        <td>${item.department}</td>
+                        <td>${item.laptop || '-'}</td>
+                        <td>${item.phone || '-'}</td>
+                        <td>${item.dateAssigned}</td>
+                        <td><span class="status-badge status-${item.status.toLowerCase()}">${item.status}</span></td>
+                        <td>
+                            <button class="edit-btn" onclick="openEditAssignment('${item.id}')">✏️ Edit</button>
+                            <button class="delete-btn" onclick="deleteAssignment('${item.id}')">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</table>';
+            document.getElementById('assignmentsTable').innerHTML = html;
+        }
+        
+        function openEditAssignment(id) {
+            const assignments = JSON.parse(localStorage.getItem('assignments'));
+            const assignment = assignments.find(a => a.id === id);
+            
+            if (assignment) {
+                editingAssignmentId = id;
+                document.getElementById('editEmpName').value = assignment.employeeName;
+                document.getElementById('editEmpEmail').value = assignment.email;
+                document.getElementById('editDepartment').value = assignment.department;
+                document.getElementById('editPosition').value = assignment.position;
+                document.getElementById('editLaptop').value = assignment.laptop;
+                document.getElementById('editPhone').value = assignment.phone;
+                document.getElementById('editMonitor').value = assignment.monitor;
+                document.getElementById('editKeyboard').value = assignment.keyboard;
+                document.getElementById('editMouse').value = assignment.mouse;
+                document.getElementById('editAccessories').value = assignment.accessories;
+                
+                document.getElementById('editAssignmentModal').classList.add('show');
+            }
+        }
+        
+        function closeEditAssignment() {
+            document.getElementById('editAssignmentModal').classList.remove('show');
+            editingAssignmentId = null;
+        }
+        
+        function saveAssignmentEdit(e) {
+            e.preventDefault();
+            
+            const assignments = JSON.parse(localStorage.getItem('assignments'));
+            const assignment = assignments.find(a => a.id === editingAssignmentId);
+            
+            if (assignment) {
+                assignment.employeeName = document.getElementById('editEmpName').value;
+                assignment.email = document.getElementById('editEmpEmail').value;
+                assignment.department = document.getElementById('editDepartment').value;
+                assignment.position = document.getElementById('editPosition').value;
+                assignment.laptop = document.getElementById('editLaptop').value;
+                assignment.phone = document.getElementById('editPhone').value;
+                assignment.monitor = document.getElementById('editMonitor').value;
+                assignment.keyboard = document.getElementById('editKeyboard').value;
+                assignment.mouse = document.getElementById('editMouse').value;
+                assignment.accessories = document.getElementById('editAccessories').value;
+                
+                localStorage.setItem('assignments', JSON.stringify(assignments));
+                closeEditAssignment();
+                displayAssignments();
+                showMessage('assignmentSuccess', 'Assignment updated successfully!');
+            }
+        }
+        
+        function deleteAssignment(id) {
+            if (confirm('Are you sure you want to delete this assignment?')) {
+                const assignments = JSON.parse(localStorage.getItem('assignments'));
+                const filtered = assignments.filter(a => a.id !== id);
+                localStorage.setItem('assignments', JSON.stringify(filtered));
+                displayAssignments();
+            }
+        }
+        
+        // ===== CREDENTIALS MANAGEMENT =====
+        function updateCredentials(e) {
+            e.preventDefault();
+            
+            const credentials = {
+                id: 'CRED-' + Date.now(),
+                employeeName: document.getElementById('credEmpName').value,
+                equipmentId: document.getElementById('equipmentId').value,
+                oldEmail: document.getElementById('oldEmail').value,
+                newEmail: document.getElementById('newEmail').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                newPassword: '••••••••',
+                passwordDate: document.getElementById('passwordDate').value,
+                reason: document.getElementById('changeReason').value,
+                notes: document.getElementById('credNotes').value,
+                updatedBy: currentUser.name,
+                updatedDate: new Date().toLocaleDateString()
+            };
+            
+            const credList = JSON.parse(localStorage.getItem('credentials'));
+            credList.push(credentials);
+            localStorage.setItem('credentials', JSON.stringify(credList));
+            
+            showMessage('credentialsSuccess', 'Credentials updated successfully!');
+            e.target.reset();
+            
+            syncToBackend('credentials', credentials);
+        }
+        
+        function displayCredentials() {
+            const credentials = JSON.parse(localStorage.getItem('credentials'));
+            
+            let html = `
+                <table>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Old Email</th>
+                        <th>New Email</th>
+                        <th>Phone Number</th>
+                        <th>Equipment ID</th>
+                        <th>Reason</th>
+                        <th>Updated Date</th>
+                        <th>Updated By</th>
+                    </tr>
+            `;
+            
+            credentials.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.employeeName}</td>
+                        <td>${item.oldEmail || '-'}</td>
+                        <td>${item.newEmail}</td>
+                        <td>${item.phoneNumber}</td>
+                        <td>${item.equipmentId}</td>
+                        <td>${item.reason || '-'}</td>
+                        <td>${item.updatedDate}</td>
+                        <td>${item.updatedBy}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</table>';
+            document.getElementById('credentialsTable').innerHTML = html;
+        }
+        
+        // ===== EMPLOYEE SELF-SERVICE =====
+        function displayMyAssignments() {
+            const assignments = JSON.parse(localStorage.getItem('assignments'));
+            const myAssignment = assignments.find(a => a.email === currentUser.email);
+            
+            let html = '<div style="background: white; padding: 20px; border-radius: 8px;">';
+            
+            if (myAssignment) {
+                html += `
+                    <h3>Assigned Equipment</h3>
+                    <table style="margin-top: 15px;">
+                        <tr><th>Equipment Type</th><th>Details</th></tr>
+                        <tr><td>💻 Laptop</td><td>${myAssignment.laptop || 'Not assigned'}</td></tr>
+                        <tr><td>📱 Phone</td><td>${myAssignment.phone || 'Not assigned'}</td></tr>
+                        <tr><td>🖥️ Monitor</td><td>${myAssignment.monitor || 'Not assigned'}</td></tr>
+                        <tr><td>⌨️ Keyboard</td><td>${myAssignment.keyboard || 'Not assigned'}</td></tr>
+                        <tr><td>🖱️ Mouse</td><td>${myAssignment.mouse || 'Not assigned'}</td></tr>
+                        <tr><td>📦 Accessories</td><td>${myAssignment.accessories || 'None'}</td></tr>
+                        <tr><td colspan="2"><strong>Date Assigned:</strong> ${myAssignment.dateAssigned}</td></tr>
+                    </table>
+                `;
+            } else {
+                html += '<p style="color: #666;">No equipment has been assigned to you yet. Please contact HR.</p>';
+            }
+            
+            html += '</div>';
+            document.getElementById('myAssignmentsDisplay').innerHTML = html;
+        }
+        
+        // ===== EQUIPMENT REQUEST (Employee) =====
+        function requestEquipment(e) {
+            e.preventDefault();
+            
+            const request = {
+                id: 'REQ-' + Date.now(),
+                employeeName: currentUser.name,
+                email: currentUser.email,
+                equipmentType: document.getElementById('requestEquipType').value,
+                reason: document.getElementById('requestReason').value,
+                preferredModel: document.getElementById('preferredModel').value,
+                requestDate: new Date().toLocaleDateString(),
+                status: 'Pending'
+            };
+            
+            const requests = JSON.parse(localStorage.getItem('equipmentRequests'));
+            requests.push(request);
+            localStorage.setItem('equipmentRequests', JSON.stringify(requests));
+            
+            showMessage('requestSuccess', 'Equipment request submitted successfully! HR will review it soon.');
+            e.target.reset();
+        }
+        
+        // ===== STATISTICS =====
+        function showStats() {
+            if (currentRole !== 'hr') return;
+            
+            const equipment_list = JSON.parse(localStorage.getItem('equipment'));
+            const assignments = JSON.parse(localStorage.getItem('assignments'));
+            
+            const totalEquipment = equipment_list.length;
+            const availableEquipment = equipment_list.filter(e => e.status === 'Available').length;
+            const assignedEquipment = equipment_list.filter(e => e.status === 'Assigned').length;
+            const totalEmployees = assignments.length;
+            
+            const html = `
+                <div class="stat-card">
+                    <h3>${totalEquipment}</h3>
+                    <p>Total Equipment</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${availableEquipment}</h3>
+                    <p>Available Equipment</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${assignedEquipment}</h3>
+                    <p>Assigned Equipment</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${totalEmployees}</h3>
+                    <p>Active Employees</p>
+                </div>
+            `;
+            
+            document.getElementById('statsGrid').innerHTML = html;
+        }
+        
+        // ===== SETTINGS MANAGEMENT =====
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('show');
+            loadDepartmentsList();
+            loadEquipmentTypesList();
+            loadHrEmailsList();
+            loadRemoveEmployeeList();
+            populateDepartmentsInModals();
+        }
+        
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('show');
+        }
+        
+        function addDepartment() {
+            const newDept = document.getElementById('newDepartment').value.trim();
+            if (!newDept) {
+                alert('Please enter a department name');
+                return;
+            }
+            
+            const departments = JSON.parse(localStorage.getItem('departments'));
+            if (departments.includes(newDept)) {
+                alert('This department already exists');
+                return;
+            }
+            
+            departments.push(newDept);
+            localStorage.setItem('departments', JSON.stringify(departments));
+            document.getElementById('newDepartment').value = '';
+            loadDepartmentsList();
+            populateDepartmentsInModals();
+        }
+        
+        function loadDepartmentsList() {
+            const departments = JSON.parse(localStorage.getItem('departments'));
+            let html = '';
+            
+            departments.forEach((dept, index) => {
+                html += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd;">
+                        <span>${dept}</span>
+                        <button class="delete-btn" onclick="removeDepartment(${index})" style="padding: 4px 8px; font-size: 11px;">Remove</button>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('departmentsList').innerHTML = html || '<p style="color: #999;">No departments added</p>';
+        }
+        
+        function removeDepartment(index) {
+            if (confirm('Are you sure?')) {
+                const departments = JSON.parse(localStorage.getItem('departments'));
+                departments.splice(index, 1);
+                localStorage.setItem('departments', JSON.stringify(departments));
+                loadDepartmentsList();
+                populateDepartmentsInModals();
+            }
+        }
+        
+        function addEquipmentType() {
+            const newType = document.getElementById('newEquipType').value.trim();
+            if (!newType) {
+                alert('Please enter an equipment type');
+                return;
+            }
+            
+            const types = JSON.parse(localStorage.getItem('equipmentTypes'));
+            if (types.includes(newType)) {
+                alert('This equipment type already exists');
+                return;
+            }
+            
+            types.push(newType);
+            localStorage.setItem('equipmentTypes', JSON.stringify(types));
+            document.getElementById('newEquipType').value = '';
+            loadEquipmentTypesList();
+        }
+        
+        function loadEquipmentTypesList() {
+            const types = JSON.parse(localStorage.getItem('equipmentTypes'));
+            let html = '';
+            
+            types.forEach((type, index) => {
+                html += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd;">
+                        <span>${type}</span>
+                        <button class="delete-btn" onclick="removeEquipmentType(${index})" style="padding: 4px 8px; font-size: 11px;">Remove</button>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('equipTypesList').innerHTML = html || '<p style="color: #999;">No equipment types added</p>';
+        }
+        
+        function removeEquipmentType(index) {
+            if (confirm('Are you sure?')) {
+                const types = JSON.parse(localStorage.getItem('equipmentTypes'));
+                types.splice(index, 1);
+                localStorage.setItem('equipmentTypes', JSON.stringify(types));
+                loadEquipmentTypesList();
+            }
+        }
+        
+        function addHrEmail() {
+            const email = document.getElementById('newHrEmail').value.trim().toLowerCase();
+            if (!email) {
+                alert('Please enter an email');
+                return;
+            }
+            
+            const hrEmails = JSON.parse(localStorage.getItem('hrEmails'));
+            if (hrEmails.includes(email)) {
+                alert('This email already exists');
+                return;
+            }
+            
+            hrEmails.push(email);
+            localStorage.setItem('hrEmails', JSON.stringify(hrEmails));
+            document.getElementById('newHrEmail').value = '';
+            loadHrEmailsList();
+        }
+        
+        function loadHrEmailsList() {
+            const hrEmails = JSON.parse(localStorage.getItem('hrEmails'));
+            let html = '';
+            
+            if (hrEmails.length === 0) {
+                html = '<p style="color: #999; padding: 10px;">✓ No restrictions - Any email can access HR panel</p>';
+            } else {
+                hrEmails.forEach((email, index) => {
+                    html += `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd;">
+                            <span>${email}</span>
+                            <button class="delete-btn" onclick="removeHrEmail(${index})" style="padding: 4px 8px; font-size: 11px;">Remove</button>
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById('hrEmailsList').innerHTML = html;
+        }
+        
+        function removeHrEmail(index) {
+            if (confirm('Are you sure?')) {
+                const hrEmails = JSON.parse(localStorage.getItem('hrEmails'));
+                hrEmails.splice(index, 1);
+                localStorage.setItem('hrEmails', JSON.stringify(hrEmails));
+                loadHrEmailsList();
+            }
+        }
+        
+        function loadRemoveEmployeeList() {
+            const assignments = JSON.parse(localStorage.getItem('assignments'));
+            const select = document.getElementById('removeEmployeeSelect');
+            
+            select.innerHTML = '<option value="">Select Employee...</option>';
+            
+            assignments.forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp.id;
+                option.textContent = `${emp.employeeName} (${emp.email})`;
+                select.appendChild(option);
+            });
+        }
+        
+        function removeEmployee() {
+            const select = document.getElementById('removeEmployeeSelect');
+            const empId = select.value;
+            
+            if (!empId) {
+                alert('Please select an employee');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to remove this employee? This action cannot be undone.')) {
+                const assignments = JSON.parse(localStorage.getItem('assignments'));
+                const filtered = assignments.filter(a => a.id !== empId);
+                localStorage.setItem('assignments', JSON.stringify(filtered));
+                
+                loadRemoveEmployeeList();
+                showMessage('equipmentSuccess', 'Employee removed successfully!');
+            }
+        }
+        
+        function populateDepartmentsInModals() {
+            const departments = JSON.parse(localStorage.getItem('departments'));
+            
+            const selects = ['department', 'editDepartment'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    const currentValue = select.value;
+                    select.innerHTML = '<option value="">Select Department</option>';
+                    departments.forEach(dept => {
+                        const option = document.createElement('option');
+                        option.value = dept;
+                        option.textContent = dept;
+                        select.appendChild(option);
+                    });
+                    select.value = currentValue;
+                }
+            });
+        }
+        
+        // ===== UTILITIES =====
+        function showMessage(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = '✓ ' + message;
+            el.style.display = 'block';
+            setTimeout(() => {
+                el.style.display = 'none';
+            }, 3000);
+        }
+        
+        function syncToBackend(type, data) {
+            const backupData = {
+                type: type,
+                action: 'Data Update',
+                details: data,
+                user: currentUser.name,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            console.log('✓ Data synced:', backupData);
+        }
+        
+        // Search functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchEmployee');
+            if (searchInput) {
+                searchInput.addEventListener('input', displayAssignments);
+            }
+            
+            // Close modals when clicking outside
+            window.onclick = function(event) {
+                const settingsModal = document.getElementById('settingsModal');
+                const editEquipModal = document.getElementById('editEquipmentModal');
+                const editAssignModal = document.getElementById('editAssignmentModal');
+                
+                if (event.target === settingsModal) {
+                    settingsModal.classList.remove('show');
+                }
+                if (event.target === editEquipModal) {
+                    editEquipModal.classList.remove('show');
+                }
+                if (event.target === editAssignModal) {
+                    editAssignModal.classList.remove('show');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
